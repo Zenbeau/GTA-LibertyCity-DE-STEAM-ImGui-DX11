@@ -24,7 +24,7 @@
 // Globals
 HINSTANCE dll_handle;
 
-bool ShowMenu = true; // used to toggle menu
+bool ShowMenu = false; // used to toggle menu
 bool Detach_ImGui = false;
 
 // Gets "LibertyCity.exe" base module address
@@ -1759,6 +1759,7 @@ static long __stdcall detour_present(IDXGISwapChain* p_swap_chain, UINT sync_int
 		
 		if (ImGui::Begin("Grand Theft Auto III - The Definitive Edition (ImGui Trainer)", NULL, ImGuiWindowFlags_NoCollapse))
 		{
+			fontManager.PushContentTextColor();
 
 			const float scale = fontManager.GetScale();
 			if (ImGui::BeginTabBar("MyTabBar"))
@@ -2248,6 +2249,7 @@ static long __stdcall detour_present(IDXGISwapChain* p_swap_chain, UINT sync_int
 
 				ImGui::EndTabBar();
 			}
+			ImGui::PopStyleColor();
 			ImGui::PopStyleColor(appearanceStyleColorCount);
 			ImGui::End();
 		}
