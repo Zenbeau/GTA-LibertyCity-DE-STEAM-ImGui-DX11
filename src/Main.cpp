@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include "TrainerLog.h"
+#include "TrainerNavigation.h"
 #include "../ext/MinHook/MinHook.h"
 #if _WIN64 
 #pragma comment(lib, "../ext/MinHook/libMinHook.x64.lib")
@@ -1288,6 +1289,9 @@ LRESULT __stdcall WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 	}*/
 
 	ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
+	LRESULT captureResult = 0;
+	if (TrainerInputCapture::FilterWindowMessage(ShowMenu, hWnd, uMsg, wParam, lParam, captureResult))
+	    return captureResult;
 
 	if (ShowMenu)
 	{
@@ -1588,7 +1592,7 @@ static long __stdcall detour_present(IDXGISwapChain* p_swap_chain, UINT sync_int
 			ImGui::CreateContext();
 			ImGuiIO& io = ImGui::GetIO();
 			fontManager.LoadFont(io);
-			io.ConfigFlags = ImGuiConfigFlags_NoMouseCursorChange;
+			io.ConfigFlags = ImGuiConfigFlags_NoMouseCursorChange | ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
 			TRAINER_LOG_BOOL("ImGui_ImplWin32_Init", ImGui_ImplWin32_Init(window));
 			TRAINER_LOG_BOOL("ImGui_ImplDX11_Init", ImGui_ImplDX11_Init(p_device, p_context));
 			init = true;
@@ -1883,6 +1887,7 @@ static long __stdcall detour_present(IDXGISwapChain* p_swap_chain, UINT sync_int
 
 	fontManager.UpdateFont(ImGui::GetIO());
 	ImGui_ImplDX11_NewFrame();
+	TrainerNavigation::Configure(ShowMenu, window);
 	ImGui_ImplWin32_NewFrame();
 	// Refresh the actual presented buffer, including Proton/fullscreen changes.
 	ID3D11Texture2D* currentBackBuffer = nullptr;
@@ -1924,6 +1929,12 @@ static long __stdcall detour_present(IDXGISwapChain* p_swap_chain, UINT sync_int
 	}
 
 	ImGui::NewFrame();
+	if (TrainerNavigation::ShouldToggleMenu(window))
+	{
+	    ShowMenu = !ShowMenu;
+	    TrainerLog::Menu(ShowMenu);
+	}
+	TrainerInputCapture::Update(ShowMenu, window);
 
 	ImGui::GetIO().MouseDrawCursor = ShowMenu;
 	if (ShowMenu == true)
@@ -2498,6 +2509,7 @@ void Shutdown()
 	if (TRAINER_LOG_STATUS("MH_DisableHook", MH_DisableHook(MH_ALL_HOOKS)) != MH_OK) {
 		return;
 	}
+	TrainerInputCapture::Shutdown();
 	if (TRAINER_LOG_STATUS("MH_Uninitialize", MH_Uninitialize()) != MH_OK)
 	{
 		return;
