@@ -37,7 +37,8 @@ extern "C"
     extern uintptr_t JumpBack6;
 
     // Freeze Rotation (top of function) hook
-    extern bool rotation_Flag;
+    extern bool vFly_Flag;
+    extern bool controllerVehicleFlyActive;
     extern uintptr_t JumpBack7;
 
     // Main Thread
@@ -61,7 +62,7 @@ extern "C"
     void Waypoints();
     void MissionTimer();
     void FreeCursor();
-    void FreezeRotation();
+    void VehicleFlyRotation();
     void MainThread3();
     void OrderStuff();
     void PickupCoords();
